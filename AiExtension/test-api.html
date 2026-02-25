@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenRouter API Test & Extension Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .demo-section {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .enhance-btn {
+            background: #28a745;
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .enhance-btn:hover {
+            background: #218838;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .loading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .debug {
+            background: #e9ecef;
+            color: #495057;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .text-field {
+            position: relative;
+            margin: 15px 0;
+        }
+        .enhanced-text {
+            background: #f0f8ff;
+            border: 2px solid #007bff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .original, .enhanced {
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .original {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+        .enhanced {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 Universal AI Extension Demo</h1>
+    
+    <div class="test-section">
+        <h3>🔑 API Key Test</h3>
+        <input type="text" id="apiKey" placeholder="Enter your OpenRouter API key">
+        <button onclick="testAPI()">Test API Key</button>
+        
+        <div id="result" class="result" style="display: none;"></div>
+        <div id="debug" class="debug" style="display: none;"></div>
+    </div>
+
+    <div class="demo-section">
+        <h3>✍️ Text Enhancement Demo</h3>
+        <p>Test the extension's core functionality - enhancing text with AI!</p>
+        
+        <div class="text-field">
+            <label><strong>Enter your text to enhance:</strong></label>
+            <textarea id="userText" placeholder="Enter any text you want to make more professional and effective..."></textarea>
+            <button class="enhance-btn" onclick="enhanceText()" id="enhanceBtn">✨ Enhance</button>
+        </div>
+        
+        <div class="text-field">
+            <label><strong>Custom instructions (optional):</strong></label>
+            <textarea id="customPrompt" placeholder="Add specific instructions for how to enhance your text... For example: 'Make it more formal and suitable for a business audience'"></textarea>
+        </div>
+        
+        <div id="enhancementResult" style="display: none;">
+            <h4>🎯 Enhanced Result:</h4>
+            <div class="comparison">
+                <div class="original">
+                    <h5>Original:</h5>
+                    <p id="originalText"></p>
+                </div>
+                <div class="enhanced">
+                    <h5>Enhanced:</h5>
+                    <p id="enhancedText"></p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="enhancementError" class="result error" style="display: none;"></div>
+    </div>
+
+    <script>
+        let currentApiKey = '';
+        
+        async function testAPI() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const resultDiv = document.getElementById('result');
+            const debugDiv = document.getElementById('debug');
+            
+            if (!apiKey) {
+                showResult('Please enter an API key', 'error');
+                return;
+            }
+            
+            // Test for invalid formats
+            if (apiKey.length < 10) {
+                showResult('❌ API key too short', 'error');
+                return;
+            }
+            
+            if (!apiKey.startsWith('sk-or-v1-') && !apiKey.startsWith('sk-')) {
+                showResult('❌ Invalid API key format. Must start with "sk-or-v1-" or "sk-"', 'error');
+                return;
+            }
+            
+            showResult('Testing API key...', 'loading');
+            showDebug(`Testing with key: ${apiKey.substring(0, 15)}...`);
+            
+            try {
+                // Test 1: Try to get models
+                showDebug('Making request to https://openrouter.ai/api/v1/models');
+                
+                const response = await fetch('https://openrouter.ai/api/v1/models', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                showDebug(`Response status: ${response.status}`);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    showDebug(`Error response: ${errorText}`);
+                    showResult(`❌ API key failed: ${response.status} - ${errorText}`, 'error');
+                    return;
+                }
+                
+                const modelsData = await response.json();
+                showDebug(`Models response: ${JSON.stringify(modelsData, null, 2)}`);
+                
+                if (!modelsData || !modelsData.data || !Array.isArray(modelsData.data) || modelsData.data.length === 0) {
+                    showResult('❌ Invalid API response - no models found', 'error');
+                    return;
+                }
+                
+                // Test 2: Try a chat completion (more restrictive)
+                showDebug('Testing chat completion...');
+                
+                const chatResponse = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json',
+                        'HTTP-Referer': 'https://localhost:3000',
+                        'X-Title': 'Test'
+                    },
+                    body: JSON.stringify({
+                        model: 'google/gemma-3-27b-it',
+                        messages: [{ role: 'user', content: 'test' }],
+                        max_tokens: 1
+                    })
+                });
+                
+                showDebug(`Chat request headers: Authorization: Bearer ${apiKey.substring(0, 15)}...`);
+                showDebug(`Chat response status: ${chatResponse.status}`);
+                
+                if (chatResponse.ok) {
+                    showResult(`✅ API key is valid and working! Found ${modelsData.data.length} models.`, 'success');
+                    currentApiKey = apiKey;
+                    document.getElementById('enhanceBtn').disabled = false;
+                } else {
+                    const chatError = await chatResponse.text();
+                    showDebug(`Chat error: ${chatError}`);
+                    showResult(`⚠️ API key valid but may have no credits. Found ${modelsData.data.length} models.`, 'error');
+                }
+                
+            } catch (error) {
+                showDebug(`Network error: ${error.message}`);
+                showResult(`❌ Network error: ${error.message}`, 'error');
+            }
+        }
+        
+        function setExample(text) {
+            document.getElementById('userText').value = text;
+            // Auto-focus on the text area
+            document.getElementById('userText').focus();
+        }
+        
+        async function enhanceText() {
+            const userText = document.getElementById('userText').value.trim();
+            const customPrompt = document.getElementById('customPrompt').value.trim();
+            const resultDiv = document.getElementById('enhancementResult');
+            const errorDiv = document.getElementById('enhancementError');
+            const enhanceBtn = document.getElementById('enhanceBtn');
+            
+            if (!currentApiKey) {
+                showEnhancementError('Please test and validate your API key first!', 'error');
+                return;
+            }
+            
+            if (!userText) {
+                showEnhancementError('Please enter some text to enhance!', 'error');
+                return;
+            }
+            
+            // Hide previous results
+            resultDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+            
+            // Show loading state
+            enhanceBtn.textContent = '⏳ Enhancing...';
+            enhanceBtn.disabled = true;
+            
+            // Build the user prompt with custom instructions
+            let userPrompt;
+            if (customPrompt) {
+                userPrompt = `Please enhance this text: "${userText}". Additional instructions: ${customPrompt}`;
+            } else {
+                userPrompt = `Please enhance this text to make it more professional and effective: "${userText}"`;
+            }
+            
+            try {
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${currentApiKey}`,
+                        'Content-Type': 'application/json',
+                        'HTTP-Referer': 'https://localhost:3000',
+                        'X-Title': 'Universal AI Extension Demo'
+                    },
+                    body: JSON.stringify({
+                        model: 'google/gemma-3-27b-it',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: `You are a professional writing expert. Please enhance the following text to make it more professional, clear, and effective. Improve vocabulary, sentence structure, and overall impact while maintaining the original meaning. Return only the enhanced text without any explanations.`
+                            },
+                            {
+                                role: 'user',
+                                content: userPrompt
+                            }
+                        ],
+                        temperature: 0.8,
+                        max_tokens: 2000
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const enhancedText = data.choices[0].message.content.trim();
+                    
+                    // Show comparison
+                    document.getElementById('originalText').textContent = userText;
+                    document.getElementById('enhancedText').textContent = enhancedText;
+                    resultDiv.style.display = 'block';
+                    
+                } else {
+                    const errorText = await response.text();
+                    showEnhancementError(`Enhancement failed: ${response.status} - ${errorText}`, 'error');
+                }
+                
+            } catch (error) {
+                showEnhancementError(`Network error: ${error.message}`, 'error');
+            } finally {
+                enhanceBtn.textContent = '✨ Enhance';
+                enhanceBtn.disabled = false;
+            }
+        }
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = `result ${type}`;
+            resultDiv.style.display = 'block';
+        }
+        
+        function showDebug(message) {
+            const debugDiv = document.getElementById('debug');
+            debugDiv.innerHTML = `Debug: ${message}`;
+            debugDiv.style.display = 'block';
+        }
+        
+        function showEnhancementError(message, type) {
+            const errorDiv = document.getElementById('enhancementError');
+            errorDiv.textContent = message;
+            errorDiv.className = `result ${type}`;
+            errorDiv.style.display = 'block';
+        }
+        
+        // Initialize
+        document.getElementById('enhanceBtn').disabled = true;
+    </script>
+</body>
+</html>

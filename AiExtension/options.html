@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt Enhancer - Settings</title>
+    <link rel="stylesheet" href="options.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z"></path>
+                    <path d="M2 17L12 22L22 17"></path>
+                    <path d="M2 12L12 17L22 12"></path>
+                </svg>
+                <h1>AI Prompt Enhancer</h1>
+            </div>
+            <div class="header-actions">
+                <button id="exportSettings" class="btn btn-outline">Export Settings</button>
+                <button id="importSettings" class="btn btn-outline">Import Settings</button>
+                <input type="file" id="importFile" accept=".json" style="display: none;">
+            </div>
+        </header>
+
+        <main class="main">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li><a href="#api" class="nav-link active" data-section="api">API Configuration</a></li>
+                    <li><a href="#behavior" class="nav-link" data-section="behavior">Behavior</a></li>
+                    <li><a href="#appearance" class="nav-link" data-section="appearance">Appearance</a></li>
+                </ul>
+            </nav>
+
+            <div class="content">
+                <!-- API Configuration Section -->
+                <section id="api-section" class="section active">
+                    <h2>API Configuration</h2>
+                    <div class="form-group">
+                        <label for="provider">AI Provider</label>
+                        <select id="provider">
+                            <option value="deepseek">DeepSeek</option>
+                            <option value="openai">OpenAI (ChatGPT)</option>
+                            <option value="anthropic">Anthropic (Claude)</option>
+                            <option value="google">Google (Gemini)</option>
+                            <option value="openrouter">OpenRouter</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="apiKey">API Key</label>
+                        <div class="input-group">
+                            <input type="password" id="apiKey" placeholder="Enter your API key">
+                            <button type="button" id="toggleKey" class="toggle-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                            <button type="button" id="testKey" class="btn btn-secondary">Test</button>
+                        </div>
+                        <small class="help-text" id="apiHelpText">Get your API key from <a href="https://platform.deepseek.com" target="_blank">DeepSeek Platform</a>. Your key is stored securely and never shared.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customPrompt">Custom Instructions (Optional)</label>
+                        <textarea id="customPrompt" placeholder="Add specific instructions for how to enhance your text... For example: 'Make it more formal and suitable for a business audience'"></textarea>
+                        <small class="help-text">Provide specific guidance on tone, style, audience, or any other requirements for text enhancement.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model">Model</label>
+                        <select id="model">
+                            <option value="deepseek-chat">DeepSeek Chat</option>
+                            <option value="deepseek-coder">DeepSeek Coder</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Behavior Section -->
+                <section id="behavior-section" class="section">
+                    <h2>Behavior Settings</h2>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="autoEnhance">
+                            <span class="checkmark"></span>
+                            Auto-enhance on paste
+                        </label>
+                        <small class="help-text">Automatically offer to enhance text when you paste it into a text field.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="showNotifications" checked>
+                            <span class="checkmark"></span>
+                            Show success notifications
+                        </label>
+                        <small class="help-text">Display notifications when text is successfully enhanced.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="showButton" checked>
+                            <span class="checkmark"></span>
+                            Show enhancement button
+                        </label>
+                        <small class="help-text">Display floating enhancement button near text fields.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="shortcut">Keyboard Shortcut</label>
+                        <div class="shortcut-input">
+                            <input type="text" id="shortcut" value="Ctrl+Shift+E" readonly>
+                            <button id="changeShortcut" class="btn btn-secondary">Change</button>
+                        </div>
+                        <small class="help-text">Keyboard shortcut to trigger text enhancement.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="blacklist">Website Blacklist</label>
+                        <textarea id="blacklist" rows="4" placeholder="Enter websites to exclude, one per line&#10;Example:&#10;example.com&#10;test.org"></textarea>
+                        <small class="help-text">The extension will not work on these websites. Enter domains without https://.</small>
+                    </div>
+                </section>
+
+                <!-- Appearance Section -->
+                <section id="appearance-section" class="section">
+                    <h2>Appearance</h2>
+                    
+                    <div class="form-group">
+                        <label for="theme">Theme</label>
+                        <div class="theme-options">
+                            <label class="theme-option">
+                                <input type="radio" name="theme" value="light" id="themeLight">
+                                <div class="theme-preview light-theme">
+                                    <div class="preview-header"></div>
+                                    <div class="preview-content">
+                                        <div class="preview-button"></div>
+                                    </div>
+                                </div>
+                                <span>Light</span>
+                            </label>
+                            
+                            <label class="theme-option">
+                                <input type="radio" name="theme" value="dark" id="themeDark">
+                                <div class="theme-preview dark-theme">
+                                    <div class="preview-header"></div>
+                                    <div class="preview-content">
+                                        <div class="preview-button"></div>
+                                    </div>
+                                </div>
+                                <span>Dark</span>
+                            </label>
+                            
+                            <label class="theme-option">
+                                <input type="radio" name="theme" value="auto" id="themeAuto">
+                                <div class="theme-preview auto-theme">
+                                    <div class="preview-header"></div>
+                                    <div class="preview-content">
+                                        <div class="preview-button"></div>
+                                    </div>
+                                </div>
+                                <span>Auto</span>
+                            </label>
+                        </div>
+                        <small class="help-text">Choose your preferred theme. Auto switches between light and dark based on your system settings.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="compactMode">
+                            <span class="checkmark"></span>
+                            Compact mode
+                        </label>
+                        <small class="help-text">Use smaller buttons and reduced spacing for a more compact interface.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="buttonOpacity">Button Opacity</label>
+                        <div class="slider-container">
+                            <input type="range" id="buttonOpacity" min="50" max="100" value="90">
+                            <div class="slider-labels">
+                                <span>50%</span>
+                                <span id="opacityValue" class="value">90%</span>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                        <small class="help-text">Adjust the transparency of the floating enhancement button.</small>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="actions">
+                <button id="saveSettings" class="btn btn-primary">Save Settings</button>
+                <button id="resetForm" class="btn btn-outline">Reset Changes</button>
+            </div>
+            <div class="status" id="saveStatus">
+                <span class="status-dot"></span>
+                <span>Changes not saved</span>
+            </div>
+        </footer>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script src="options.js"></script>
+</body>
+</html>
